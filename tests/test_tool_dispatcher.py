@@ -87,3 +87,34 @@ def test_memory_recall_requires_authorization():
 
     assert result["success"] is False
     mock_executor.assert_not_called()
+
+
+def test_classified_memory_recall_is_authorized():
+    dispatcher = ToolDispatcher()
+
+    call = make_tool("recall_memories")
+
+    mock_memories = {
+        "success": True,
+        "memories": [
+            {
+                "key": "favorite_drink",
+                "value": "Diet Coke",
+            }
+        ],
+    }
+
+    with patch(
+        "app.core.tool_dispatcher.execute_memory_tool",
+        return_value=mock_memories,
+    ) as mock_executor:
+
+        result = dispatcher.execute(
+            tool_call=call,
+            user_message="What do you know about me?",
+            allow_memory_recall=True,
+        )
+
+    assert result["success"] is True
+    assert result["memories"][0]["value"] == "Diet Coke"
+    mock_executor.assert_called_once()

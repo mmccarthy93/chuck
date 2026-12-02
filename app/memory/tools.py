@@ -66,3 +66,59 @@ MEMORY_TOOLS = [
         "strict": True
     }
 ]
+
+
+COLLECTION_TOOLS = [
+    {
+        "type": "function",
+        "name": "add_collection_item",
+        "description": (
+            "Propose adding one item to an existing list memory. "
+            "Do not execute the change. "
+            "Use only when the user intends to add an item "
+            "to a collection."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "type": "string",
+                    "description": "The existing collection's memory key.",
+                },
+                "item": {
+                    "type": "string",
+                    "description": "The item to add.",
+                },
+            },
+            "required": ["key", "item"],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
+    {
+        "type": "function",
+        "name": "remove_collection_item",
+        "description": (
+            "Propose removing one item from an existing list memory. "
+            "Do not execute the change. "
+            "Use only when the user intends to remove an item "
+            "from a collection."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "type": "string",
+                    "description": "The existing collection's memory key.",
+                },
+                "item": {
+                    "type": "string",
+                    "description": "The item to remove.",
+                },
+            },
+            "required": ["key", "item"],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
+]

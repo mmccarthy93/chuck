@@ -1,8 +1,10 @@
 from app.personality import load_personality
 from app.memory.retrieval import retrieve_relevant_facts
 
-
-def build_context(messages: list[dict]) -> str:
+def build_context(
+    messages: list[dict],
+    relevant_facts: list[dict] | None = None,
+) -> str:
     """
     Build instructions for a cloud LLM using CHUCK's
     personality and relevant, permitted memories.
@@ -19,7 +21,7 @@ def build_context(messages: list[dict]) -> str:
     )
 
     # Retrieve relevant cloud-eligible memories
-    facts = retrieve_relevant_facts(
+    facts = relevant_facts if relevant_facts is not None else retrieve_relevant_facts(
         query=latest_message,
         limit=5
     )

@@ -1,4 +1,6 @@
 import sqlite3
+from app.memory.database import database_connection
+from contextlib import closing
 from datetime import datetime, timezone
 
 from app.memory.database import DB_PATH
@@ -15,7 +17,7 @@ CLOUD_ALLOWED_LEVELS = {"general", "personal"}
 def initialize_facts():
     """Initialize and migrate the persistent fact database."""
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with database_connection(DB_PATH) as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS facts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,6 +43,14 @@ def initialize_facts():
                 ADD COLUMN privacy TEXT NOT NULL DEFAULT 'personal'
             """)
 
+                # Add support for typed memory values.
+        if "value_type" not in columns:
+            conn.execute("""
+                ALTER TABLE facts
+                ADD COLUMN value_type TEXT NOT NULL
+                DEFAULT 'legacy_string'
+            """)
+
 
 def save_fact(
     category: str,
@@ -55,7 +65,7 @@ def save_fact(
 
     now = datetime.now(timezone.utc).isoformat()
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with database_connection(DB_PATH) as conn:
         conn.execute("""
             INSERT INTO facts (
                 category, key, value, privacy,
@@ -82,7 +92,7 @@ def save_fact(
 def get_fact(key: str):
     """Retrieve a fact by its unique key."""
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with database_connection(DB_PATH) as conn:
         row = conn.execute(
             "SELECT value FROM facts WHERE key = ?",
             (key,)
@@ -94,7 +104,7 @@ def get_fact(key: str):
 def get_all_facts():
     """Retrieve saved facts including their privacy classifications."""
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with database_connection(DB_PATH) as conn:
         rows = conn.execute("""
             SELECT category, key, value, privacy
             FROM facts
@@ -115,7 +125,7 @@ def get_all_facts():
 def delete_fact(key: str):
     """Remove a saved fact."""
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with database_connection(DB_PATH) as conn:
         cursor = conn.execute(
             "DELETE FROM facts WHERE key = ?",
             (key,)
@@ -126,7 +136,7 @@ def delete_fact(key: str):
 def get_cloud_facts():
     """Return only facts permitted to reach cloud models."""
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with database_connection(DB_PATH) as conn:
         placeholders = ",".join(
             "?" for _ in CLOUD_ALLOWED_LEVELS
         )
@@ -154,7 +164,7 @@ def get_cloud_facts():
 def get_fact_record(key: str):
     """Retrieve a complete memory record, including privacy."""
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with database_connection(DB_PATH) as conn:
         row = conn.execute(
             """
             SELECT category, key, value, privacy
